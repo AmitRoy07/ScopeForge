@@ -116,6 +116,8 @@ Completed:
 - Landing page redesigned
 - Auth pages redesigned
 - Dashboard shell redesigned
+- Dashboard CTA now links to implemented workspace settings instead of the not-yet-built projects page
+- Dashboard cards are clickable and route to real destinations
 
 Key files:
 
@@ -128,6 +130,12 @@ Key files:
 - `src/app/(auth)/verify-email/page.tsx`
 - `src/app/(app)/layout.tsx`
 - `src/app/(app)/dashboard/page.tsx`
+- `src/app/(app)/settings/workspace/page.tsx`
+- `src/app/(app)/settings/billing/page.tsx`
+- `src/app/(app)/settings/team/page.tsx`
+- `src/app/(app)/settings/templates/page.tsx`
+- `src/app/(app)/projects/page.tsx`
+- `src/app/(app)/projects/new/page.tsx`
 
 ### UI Components
 
@@ -210,6 +218,72 @@ Key files:
 
 Important auth detail: both the Server Action and the Auth.js `authorize()` callback pick only expected fields before strict Zod validation. This is necessary because Next Server Actions and Auth.js can add extra framework fields.
 
+### Workspace Settings
+
+Completed:
+
+- `/settings/workspace` page exists
+- Owners/admins can edit workspace name, brand color, hourly rate, and logo URL placeholder
+- Members can view settings in read-only mode
+- Workspace slug is visible but read-only
+- Brand color has paired native color input and hex text input
+- Hourly rate is validated as a string at the form boundary and written to Prisma Decimal as a numeric string
+- Empty logo URL persists as `null`
+- Server Action verifies session and workspace membership before writing
+- Zod `.strict()` validation is used for workspace settings
+
+Key files:
+
+- `src/app/(app)/settings/workspace/page.tsx`
+- `src/components/settings/WorkspaceSettingsForm.tsx`
+- `src/components/settings/ColorPickerField.tsx`
+- `src/server/actions/workspace.actions.ts`
+- `src/lib/validators/workspace.schema.ts`
+- `src/lib/form-utils.ts`
+- `src/lib/workspace.ts`
+
+### Dashboard Destinations
+
+Completed:
+
+- Workspace card links to `/settings/workspace`
+- Plan card links to `/settings/billing`
+- Projects card links to `/projects`
+- Projects count is queried from the database for the current workspace
+- Add template data card links to `/settings/templates`
+- Create estimates card links to `/projects/new`
+- Invite teammates card links to `/settings/team`
+- Billing, team, templates, projects, and new-project pages exist as functional placeholders or read-only views
+
+Key files:
+
+- `src/app/(app)/dashboard/page.tsx`
+- `src/app/(app)/projects/page.tsx`
+- `src/app/(app)/projects/new/page.tsx`
+- `src/app/(app)/settings/billing/page.tsx`
+- `src/app/(app)/settings/team/page.tsx`
+- `src/app/(app)/settings/templates/page.tsx`
+
+### Estimate Engine
+
+Completed:
+
+- Pure estimate engine exists
+- No Prisma, Next.js, React, Server Actions, or DB dependencies
+- Complexity multipliers implemented:
+  - SIMPLE = 1
+  - STANDARD = 1.25
+  - COMPLEX = 1.5
+- Tier grouping implemented by `tierMin`
+- Vitest configured
+- Unit tests cover empty selection, single feature, multipliers, all features, and tier-boundary behavior
+
+Key files:
+
+- `src/lib/estimate-engine.ts`
+- `tests/unit/estimate-engine.test.ts`
+- `vitest.config.ts`
+
 ## Partially Complete
 
 ### Phase 1: Scaffold, Database, and Auth
@@ -240,20 +314,22 @@ Still needs production-grade completion:
 
 ### Phase 2: Workspace and Seed Data
 
-Only partly started.
+Workspace settings are implemented. Template seed data is still pending.
 
 Completed:
 
 - Workspace auto-created on signup
 - Workspace owner role assigned
 - Demo workspace created by seed
+- Workspace settings page
+- Workspace name editing
+- Brand color setting UI
+- Hourly rate setting UI
+- Logo URL placeholder
 
 Not completed:
 
-- Workspace settings page
-- Logo upload
-- Brand color setting UI
-- Hourly rate setting UI
+- Real logo file upload
 - Real Shopify/WordPress/React+Strapi seed data
 - Template/category/feature seed matrix
 
@@ -263,19 +339,12 @@ The user has not provided the Excel-derived CSV/JSON template data yet. Ask for 
 
 ### Phase 3: Estimate Engine
 
-Not started.
+Complete at the pure module/unit-test level.
 
-Needed:
+Still needed later:
 
-- `src/lib/estimate-engine.ts`
-- Pure functions only; no Prisma, Next, React, Server Actions, or DB calls
-- Complexity multipliers:
-  - SIMPLE = 1
-  - STANDARD = 1.25
-  - COMPLEX = 1.5
-- Tier grouping rules
-- Vitest setup
-- Unit tests for no features, one feature, many features, all features, and tier cases
+- Wire the engine into the project builder UI
+- Compare engine output with the user-provided Excel workbook logic once template data is available
 
 ### Phase 4: Project Builder
 
@@ -454,18 +523,15 @@ demo@scopeforge.test
 DemoPass123!
 ```
 
-2. Build workspace settings page:
-   - brand color
-   - hourly rate
-   - logo URL/upload placeholder
+2. Manually verify workspace settings:
+   - `/settings/workspace`
+   - brand color saves and persists
+   - hourly rate rejects invalid values
+   - clearing logo URL stores `null`
 
-3. Add workspace validators:
-   - `src/lib/validators/workspace.schema.ts`
+3. Ask user for Excel-derived template seed data before final template seeding.
 
-4. Add workspace Server Action:
-   - `src/server/actions/workspace.actions.ts`
-
-5. Ask user for Excel-derived template seed data before final template seeding.
+4. Start template import/read-only matrix work once seed data is available, then wire the project builder.
 
 ## File Map
 
@@ -485,6 +551,20 @@ High-signal current files:
 - `src/app/(auth)/verify-email/page.tsx`
 - `src/app/(app)/layout.tsx`
 - `src/app/(app)/dashboard/page.tsx`
+- `src/app/(app)/settings/workspace/page.tsx`
+- `src/app/(app)/settings/billing/page.tsx`
+- `src/app/(app)/settings/team/page.tsx`
+- `src/app/(app)/settings/templates/page.tsx`
+- `src/app/(app)/projects/page.tsx`
+- `src/app/(app)/projects/new/page.tsx`
+- `src/components/settings/WorkspaceSettingsForm.tsx`
+- `src/components/settings/ColorPickerField.tsx`
+- `src/server/actions/workspace.actions.ts`
+- `src/lib/validators/workspace.schema.ts`
+- `src/lib/form-utils.ts`
+- `src/lib/estimate-engine.ts`
+- `tests/unit/estimate-engine.test.ts`
+- `vitest.config.ts`
 - `src/components/ui/button.tsx`
 - `src/components/ui/input.tsx`
 - `middleware.ts`
@@ -497,6 +577,7 @@ Recent checks have passed:
 npm.cmd run typecheck
 npm.cmd run lint
 npm.cmd run build
+npm.cmd run test
 ```
 
 MySQL migration and demo seed have also been run successfully in the local environment during development.

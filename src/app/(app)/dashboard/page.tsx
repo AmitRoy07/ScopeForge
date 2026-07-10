@@ -12,22 +12,26 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { db } from "@/lib/db";
+import { cn } from "@/lib/utils";
 
 const nextSteps = [
   {
     title: "Add template data",
     description: "Import your Shopify, WordPress, and React + Strapi matrices.",
     icon: Layers3,
+    href: "/settings/templates",
   },
   {
     title: "Create estimates",
     description: "Save client projects once the estimate engine is wired.",
     icon: FileText,
+    href: "/projects/new",
   },
   {
     title: "Invite teammates",
     description: "Agency plans will unlock shared workspace seats.",
     icon: Users,
+    href: "/settings/team",
   },
 ];
 
@@ -37,16 +41,17 @@ export default async function DashboardPage() {
     ? await db.workspaceMember.findFirst({
         where: { userId: session.user.id },
         include: {
-          workspace: {
-            include: {
-              _count: {
-                select: { projects: true },
-              },
-            },
-          },
+          workspace: true,
         },
       })
     : null;
+  const projectCount = membership
+    ? await db.project.count({ where: { workspaceId: membership.workspaceId } })
+    : 0;
+  const templateCount = await db.template.count();
+  const memberCount = membership
+    ? await db.workspaceMember.count({ where: { workspaceId: membership.workspaceId } })
+    : 0;
 
   return (
     <main className="space-y-6">
@@ -65,60 +70,81 @@ export default async function DashboardPage() {
             </div>
           </div>
           <Link
-            className={buttonVariants({
-              className: "bg-white text-[#171717] hover:bg-white/90",
-            })}
-            href="/projects"
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "border-white bg-white px-4 text-[#171717] shadow-sm hover:bg-white/90 hover:text-[#171717]",
+            )}
+            href="/settings/workspace"
           >
-            View projects
+            Open settings
             <ArrowRight className="size-4" />
           </Link>
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="border-0 shadow-sm">
-          <CardHeader>
-            <CardTitle>Workspace</CardTitle>
-            <CardDescription>Current agency profile</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="font-medium">{membership?.workspace.name ?? "Not connected"}</p>
-            <p className="text-sm text-muted-foreground">{membership?.role ?? "No role"}</p>
-          </CardContent>
-        </Card>
-        <Card className="border-0 shadow-sm">
-          <CardHeader>
-            <CardTitle>Plan</CardTitle>
-            <CardDescription>Billing gate</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Badge>{membership?.workspace.plan ?? "FREE"}</Badge>
-          </CardContent>
-        </Card>
-        <Card className="border-0 shadow-sm">
-          <CardHeader>
-            <CardTitle>Projects</CardTitle>
-            <CardDescription>Saved estimates</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-semibold">{membership?.workspace._count.projects ?? 0}</p>
-          </CardContent>
-        </Card>
+        <Link href="/settings/workspace">
+          <Card className="h-full border-0 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <CardHeader>
+              <CardTitle>Workspace</CardTitle>
+              <CardDescription>Current agency profile</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="font-medium">{membership?.workspace.name ?? "Not connected"}</p>
+              <p className="text-sm text-muted-foreground">{membership?.role ?? "No role"}</p>
+            </CardContent>
+          </Card>
+        </Link>
+        <Link href="/settings/billing">
+          <Card className="h-full border-0 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <CardHeader>
+              <CardTitle>Plan</CardTitle>
+              <CardDescription>Billing gate</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Badge>{membership?.workspace.plan ?? "FREE"}</Badge>
+            </CardContent>
+          </Card>
+        </Link>
+        <Link href="/projects">
+          <Card className="h-full border-0 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <CardHeader>
+              <CardTitle>Projects</CardTitle>
+              <CardDescription>Saved estimates</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-semibold">{projectCount}</p>
+            </CardContent>
+          </Card>
+        </Link>
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         {nextSteps.map((step) => {
           const Icon = step.icon;
 
           return (
-            <Card className="border-0 shadow-sm" key={step.title}>
-              <CardHeader>
-                <div className="mb-2 grid size-10 place-items-center rounded-lg bg-muted">
-                  <Icon className="size-5" />
-                </div>
-                <CardTitle className="text-base">{step.title}</CardTitle>
-                <CardDescription>{step.description}</CardDescription>
-              </CardHeader>
-            </Card>
+            <Link href={step.href} key={step.title}>
+              <Card className="h-full border-0 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                <CardHeader>
+                  <div className="mb-2 grid size-10 place-items-center rounded-lg bg-muted">
+                    <Icon className="size-5" />
+                  </div>
+                  <CardTitle className="text-base">{step.title}</CardTitle>
+                  <CardDescription>{step.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {step.href === "/settings/templates" ? (
+                    <p className="text-sm text-muted-foreground">
+                      {templateCount} templates seeded
+                    </p>
+                  ) : null}
+                  {step.href === "/settings/team" ? (
+                    <p className="text-sm text-muted-foreground">
+                      {memberCount} workspace member{memberCount === 1 ? "" : "s"}
+                    </p>
+                  ) : null}
+                </CardContent>
+              </Card>
+            </Link>
           );
         })}
       </div>

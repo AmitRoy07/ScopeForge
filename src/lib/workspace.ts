@@ -1,3 +1,5 @@
+import { db } from "@/lib/db";
+
 export function workspaceSlugFromEmail(email: string) {
   const [localPart] = email.split("@");
   const slugBase = localPart
@@ -10,4 +12,11 @@ export function workspaceSlugFromEmail(email: string) {
 
 export function workspaceNameFromUser(name: string) {
   return `${name.trim().split(/\s+/)[0]}'s Workspace`;
+}
+
+export async function getCurrentWorkspaceMembership(userId: string) {
+  return db.workspaceMember.findFirst({
+    where: { userId },
+    include: { workspace: true },
+  });
 }

@@ -9,16 +9,13 @@ import { createHash, randomBytes } from "node:crypto";
 import { signIn, signOut } from "@/auth";
 import { db } from "@/lib/db";
 import { sendVerificationEmail } from "@/lib/email";
+import { formDataToObject } from "@/lib/form-utils";
 import {
   loginSchema,
   signUpSchema,
   verifyEmailSchema,
 } from "@/lib/validators/auth.schema";
 import { workspaceNameFromUser, workspaceSlugFromEmail } from "@/lib/workspace";
-
-function formDataToObject(formData: FormData, fields: readonly string[]) {
-  return Object.fromEntries(fields.map((field) => [field, formData.get(field)]));
-}
 
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
